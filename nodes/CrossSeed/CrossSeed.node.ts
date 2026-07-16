@@ -111,43 +111,31 @@ export class CrossSeed implements INodeType {
 				const baseURL = (credentials.baseUrl as string).replace(/\/+$/, '');
 				const operation = this.getNodeParameter('operation', i) as string;
 
-				let response: unknown;
+				const param = <T>(name: string, fallback?: T) =>
+					this.getNodeParameter(name, i, fallback as T) as T;
 
-				if (operation === 'ping') {
-					const options: IHttpRequestOptions = {
-						method: 'GET' as IHttpRequestMethods,
-						baseURL,
-						url: '/api/ping',
-					};
-					const raw = await this.helpers.httpRequestWithAuthentication.call(
-						this,
-						'crossSeedApi',
-						options,
-					);
-					response = { ok: true, response: raw };
-				} else {
-					const searchBy = this.getNodeParameter('searchBy', i) as string;
-					const value = this.getNodeParameter('value', i) as string;
-					const extra = this.getNodeParameter('options', i, {}) as IDataObject;
+				const request = (method: IHttpRequestMethods, url: string, body?: IDataObject) => {
+					const options: IHttpRequestOptions = { method, baseURL, url, body, json: true };
+					return this.helpers.httpRequestWithAuthentication.call(this, 'crossSeedApi', options);
+				};
 
-					const body: IDataObject = { [searchBy]: value, ...extra };
+				const handlers: Record<string, () => Promise<IDataObject>> = {
+					ping: async () => ({ ok: true, response: await request('GET', '/api/ping') }),
+					search: async () => {
+						const body: IDataObject = {
+							[param<string>('searchBy')]: param<string>('value'),
+							...param<IDataObject>('options', {}),
+						};
+						return { ok: true, sent: body, response: await request('POST', '/api/webhook', body) };
+					},
+				};
 
-					const options: IHttpRequestOptions = {
-						method: 'POST' as IHttpRequestMethods,
-						baseURL,
-						url: '/api/webhook',
-						body,
-						json: true,
-					};
-					const raw = await this.helpers.httpRequestWithAuthentication.call(
-						this,
-						'crossSeedApi',
-						options,
-					);
-					response = { ok: true, sent: body, response: raw };
+				const handler = handlers[operation];
+				if (!handler) {
+					throw new NodeApiError(this.getNode(), { message: `Unsupported operation: ${operation}` });
 				}
 
-				returnData.push({ json: response as IDataObject, pairedItem: { item: i } });
+				returnData.push({ json: await handler(), pairedItem: { item: i } });
 			} catch (error) {
 				if (this.continueOnFail()) {
 					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
