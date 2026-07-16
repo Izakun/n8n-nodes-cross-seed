@@ -10,6 +10,8 @@ export class CrossSeedApi implements ICredentialType {
 
 	displayName = 'Cross-Seed API';
 
+	icon = 'file:crossSeedApi.svg' as const;
+
 	documentationUrl = 'https://www.cross-seed.org/docs/reference/api';
 
 	properties: INodeProperties[] = [

@@ -8,13 +8,14 @@ import {
 	INodeTypeDescription,
 	JsonObject,
 	NodeApiError,
+	NodeConnectionTypes,
 } from 'n8n-workflow';
 
 export class CrossSeed implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'cross-seed',
 		name: 'crossSeed',
-		icon: 'file:crossSeed.svg',
+		icon: { light: 'file:crossSeed.svg', dark: 'file:crossSeed.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
@@ -23,8 +24,8 @@ export class CrossSeed implements INodeType {
 			name: 'cross-seed',
 		},
 		usableAsTool: true,
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'crossSeedApi',
@@ -46,7 +47,7 @@ export class CrossSeed implements INodeType {
 					{
 						name: 'Trigger Search',
 						value: 'search',
-						action: 'Trigger a cross-seed search',
+						action: 'Trigger a search',
 					},
 				],
 				default: 'search',
