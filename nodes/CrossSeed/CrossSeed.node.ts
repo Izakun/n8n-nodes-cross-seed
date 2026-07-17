@@ -132,7 +132,7 @@ export class CrossSeed implements INodeType {
 
 				const handler = handlers[operation];
 				if (!handler) {
-					throw new NodeApiError(this.getNode(), { message: `Unsupported operation: ${operation}` });
+					throw new NodeApiError(this.getNode(), { message: `Unsupported operation: ${operation}` }, { itemIndex: i });
 				}
 
 				returnData.push({ json: await handler(), pairedItem: { item: i } });
