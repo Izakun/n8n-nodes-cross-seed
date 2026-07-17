@@ -13,9 +13,9 @@ import {
 
 export class CrossSeed implements INodeType {
 	description: INodeTypeDescription = {
-		displayName: 'cross-seed',
+		displayName: 'Cross-Seed',
 		name: 'crossSeed',
-		icon: { light: 'file:crossSeed.svg', dark: 'file:crossSeed.svg' },
+		icon: { light: 'file:crossSeed.svg', dark: 'file:crossSeed.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
