@@ -42,6 +42,19 @@ npm install --ignore-scripts
 npm run build
 ```
 
+## Usage example
+
+Trigger a cross-seed search for an item you own:
+
+1. Add the node after a trigger (e.g. *When clicking 'Test workflow'*).
+2. Select your credential.
+3. **Search** → *Search By* = Path, *Value* = `/data/Movies/Inception (2010)`.
+4. Execute the node — example output:
+
+```json
+{ "ok": true }
+```
+
 ## Disclaimer
 
 This project isn't affiliated with or endorsed by the cross-seed project. cross-seed is
